@@ -39,8 +39,13 @@ jobs:
           java -version
           mvn -version
 
+      - name: Check project structure
+        run: |
+          pwd
+          ls -la
+          find . -name pom.xml
+
       - name: Build and test
-        working-directory: SuperLogin-project
         run: mvn -B -ntp -T 1C clean install
 
       - name: Collect built JARs
