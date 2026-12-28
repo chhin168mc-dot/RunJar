@@ -1,0 +1,7 @@
+name: SuperLogin
+version: 1.2.0
+main: dev.dynastudio.superlogin.Entry07
+author: Dyna Studio
+softDepends: [floodgate]
+libraries:
+  - org.xerial:sqlite-jdbc:3.47.1.0

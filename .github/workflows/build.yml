@@ -1,0 +1,58 @@
+name: SuperLogin Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: superlogin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build SuperLogin JAR
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Show tool versions
+        run: |
+          java -version
+          mvn -version
+
+      - name: Build and test
+        working-directory: SuperLogin-project
+        run: mvn -B -ntp -T 1C clean install
+
+      - name: Collect built JARs
+        if: success()
+        run: |
+          mkdir -p github-artifacts
+          find SuperLogin-project -type f -path '*/target/*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp {} github-artifacts/ \;
+          echo "Artifacts:"
+          ls -lh github-artifacts
+
+      - name: Upload JAR artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperLogin-JAR
+          path: github-artifacts/*.jar
+          if-no-files-found: error
+          retention-days: 14

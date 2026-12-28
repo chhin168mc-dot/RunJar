@@ -1,0 +1,1 @@
+{"id":"superlogin","name":"SuperLogin","version":"1.2.0","description":"Premium auto-login and secure password login for cracked players","authors":["Dyna Studio"],"main":"dev.dynastudio.superlogin.Entry03","dependencies":[{"id":"floodgate","optional":true}]}
