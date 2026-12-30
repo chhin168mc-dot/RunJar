@@ -11,7 +11,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
@@ -45,7 +48,7 @@ public class PvpAiClient implements ClientModInitializer {
 
     private boolean enabled = false;
     private State state = State.IDLE;
-    private Player target;
+    private LivingEntity target;
     private int rocketCooldown = 0;
 
     @Override
@@ -109,14 +112,21 @@ public class PvpAiClient implements ClientModInitializer {
                 && findSlot(me, CHESTPLATE) >= 0;
     }
 
-    private Player findTarget(Minecraft mc, LocalPlayer me) {
-        Player best = null;
+    // គោលដៅ៖ player ឬ iron golem ដែលនៅជិតជាងគេ
+    private LivingEntity findTarget(Minecraft mc, LocalPlayer me) {
+        LivingEntity best = null;
         double bestDist = SEARCH_RANGE;
-        for (Player p : mc.level.players()) {
-            if (p == me || !p.isAlive() || p.isSpectator() || p.isCreative() || me.isAlliedTo(p)) continue;
-            double d = me.distanceTo(p);
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e == me || !(e instanceof LivingEntity living) || !living.isAlive()
+                    || me.isAlliedTo(living)) continue;
+            if (living instanceof Player p) {
+                if (p.isSpectator() || p.isCreative()) continue;
+            } else if (living.getType() != EntityType.IRON_GOLEM) {
+                continue;
+            }
+            double d = me.distanceTo(living);
             if (d <= bestDist) {
-                best = p;
+                best = living;
                 bestDist = d;
             }
         }
