@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "pvpai",
+  "version": "1.0.0",
+  "name": "Player AI PvP",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.pvpai.PvpAiClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
