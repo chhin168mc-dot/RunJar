@@ -27,6 +27,7 @@ import java.util.function.Predicate;
 
 public class PvpAiClient implements ClientModInitializer {
     private static final double SEARCH_RANGE = 10.0; // ចម្ងាយចាប់ផ្ដើមរក
+    private static final double NEXT_RANGE = 20.0;   // វាយស្លាប់មួយហើយ រកមួយទៀត
     private static final double LOSE_RANGE = 64.0;   // ឆ្ងាយជាងនេះ បោះបង់
     private static final double DIVE_HEIGHT = 14.0;  // កម្ពស់ពីលើសត្រូវ
     private static final int ROCKET_DELAY = 20;      // tick
@@ -80,13 +81,23 @@ public class PvpAiClient implements ClientModInitializer {
 
         if (state == State.IDLE) {
             if (!ready(me)) return;
-            target = findTarget(mc, me);
+            target = findTarget(mc, me, SEARCH_RANGE);
             if (target == null) return;
             state = State.TAKEOFF;
             message(mc, "គោលដៅ: " + target.getName().getString());
         }
 
-        // សត្រូវស្លាប់ ចេញពីហ្គេម ឬរត់ឆ្ងាយ
+        // វាយស្លាប់ហើយ រកគោលដៅបន្ទាប់ក្នុង 20 block
+        if (target != null && target.isDeadOrDying()) {
+            target = findTarget(mc, me, NEXT_RANGE);
+            if (target != null) {
+                mc.options.keyUp.setDown(false);
+                state = State.TAKEOFF;
+                message(mc, "គោលដៅបន្ទាប់: " + target.getName().getString());
+            }
+        }
+
+        // គ្មានគោលដៅទៀត ចេញពីហ្គេម ឬរត់ឆ្ងាយ
         if (target == null || !target.isAlive() || target.isRemoved()
                 || me.distanceTo(target) > LOSE_RANGE) {
             equipChest(mc, ELYTRA);
@@ -113,9 +124,9 @@ public class PvpAiClient implements ClientModInitializer {
     }
 
     // គោលដៅ៖ player ឬ iron golem ដែលនៅជិតជាងគេ
-    private LivingEntity findTarget(Minecraft mc, LocalPlayer me) {
+    private LivingEntity findTarget(Minecraft mc, LocalPlayer me, double range) {
         LivingEntity best = null;
-        double bestDist = SEARCH_RANGE;
+        double bestDist = range;
         for (Entity e : mc.level.entitiesForRendering()) {
             if (e == me || !(e instanceof LivingEntity living) || !living.isAlive()
                     || me.isAlliedTo(living)) continue;
